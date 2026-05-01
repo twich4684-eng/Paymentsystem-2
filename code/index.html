@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Taptap Send Payment</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f5f5f5;
+    padding:40px;
+}
+#timer{
+    color:blue;
+    font-size:28px;
+    font-weight:bold;
+}
+.box{
+    background:white;
+    max-width:500px;
+    margin:auto;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+h2{
+    text-align:center;
+}
+button{
+    background:#28a745;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    font-size:16px;
+    border-radius:5px;
+    cursor:pointer;
+    width:100%;
+    margin-bottom:20px;
+}
+.instructions{
+    line-height:1.7;
+    margin-top:20px;
+}
+a.payment-link{
+    color:blue;
+    font-weight:bold;
+    text-decoration:underline;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Complete Payment with TapTap Send</h2>
+<p>Via Debit card, Bank transfer and Apple Pay</p>
+
+<p><strong>Order ID:</strong> <span id="orderID"></span></p>
+
+<button onclick="startPayment()">Pay Now</button>
+
+<div id="timerBox" style="display:none;">
+<p><strong>Payment Time Remaining</strong></p>
+<h3 id="timer">45:00</h3>
+</div>
+
+<!-- ✅ EMAIL BOX (ADDED) -->
+<div id="emailBox" style="display:none;margin-top:20px;">
+<h3>Send Proof of Payment</h3>
+<p>After completing payment, please send a screenshot or confirmation to our email:</p>
+<p>
+<a id="emailLink" href="#" target="_blank" class="payment-link">
+Send Payment Proof via Email
+</a>
+</p>
+<p style="font-size:14px;color:gray;">
+Once we receive it, your payment will be verified and confirmed.
+</p>
+</div>
+
+<!-- ✅ INSTRUCTIONS (ADDED) -->
+<div class="instructions">
+<p><strong>Step 1:</strong> Open the TapTap Send app</p>
+<p><strong>Step 2:</strong> Search -Cameroon</p>
+<p><strong>Step 3:</strong> Enter the amount and tap <b>Next</b></p>
+<p><strong>Step 4:</strong> Add recipient</p>
+<p><strong>Step 5:</strong> Choose payment option:</p>
+<ul>
+<li>Debit Card</li>
+<li>Bank Transfer</li>
+<li>Apple Pay</li>
+</ul>
+
+<p><strong>Recipient Details:</strong></p>
+<p>
+<b>Number:</b> 683459159<br>
+<b>Name:</b> JEANNETTE NGO
+</p>
+
+<p><strong>Step 6:</strong> If asked for your date of birth, ensure you are over 18 years.</p>
+<p>You may also be asked for your postcode.</p>
+</div>
+
+<div id="statusBox" style="display:none;">
+<p><strong>Payment Status:</strong> 
+<span id="paymentStatus" style="color:orange;font-weight:bold;">
+Waiting confirmation...
+</span>
+</p>
+</div>
+
+</div>
+
+<script>
+// GET ORDER ID FROM URL OR GENERATE
+let params = new URLSearchParams(window.location.search);
+let orderID = params.get("order");
+
+if(!orderID){
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const randomLetter = letters.charAt(Math.floor(Math.random()*letters.length));
+    const number = Math.floor(100000 + Math.random()*900000);
+    orderID = "ORD-" + randomLetter + number;
+}
+
+document.getElementById("orderID").innerText = orderID;
+
+// PAY NOW BUTTON
+function startPayment(){
+
+    // open TapTap Send
+    window.open(
+      "https://apps.apple.com/cm/app/taptap-send-money-transfer/id1413346006?l=en-GB",
+      "_blank"
+    );
+
+    // show UI
+    document.getElementById("timerBox").style.display="block";
+    document.getElementById("emailBox").style.display="block";
+    document.getElementById("statusBox").style.display="block";
+
+    // email setup
+    const email = "blackbarcjewelry@gmail.com";
+    const subject = encodeURIComponent("Order Proof of Payment");
+    const body = encodeURIComponent(
+`Hello,
+
+I have completed the payment for Order ID: ${orderID}
+
+Please verify.
+
+Thank you.`
+    );
+
+    document.getElementById("emailLink").href =
+      `mailto:${email}?subject=${subject}&body=${body}`;
+
+    startTimer();
+}
+
+// TIMER
+function startTimer(){
+    let time = 2700;
+
+    let countdown = setInterval(function(){
+        let minutes = Math.floor(time/60);
+        let seconds = time % 60;
+
+        seconds = seconds < 10 ? "0"+seconds : seconds;
+
+        document.getElementById("timer").innerHTML =
+            minutes + ":" + seconds;
+
+        time--;
+
+        if(time < 0){
+            clearInterval(countdown);
+            document.getElementById("timer").innerHTML =
+                "Payment Window Expired";
+
+            document.getElementById("paymentStatus").innerText =
+                "Payment Expired";
+
+            document.getElementById("paymentStatus").style.color = "red";
+        }
+
+    },1000);
+}
+</script>
+
+</body>
+</html>
